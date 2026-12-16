@@ -28,6 +28,31 @@ const asBoolean = (value, fallback) => {
   return !/^(false|no|0)$/i.test(String(value).trim())
 }
 
+// Meta description for a post: the opening prose of the markdown body, with
+// markup stripped, cut to roughly what a search snippet shows. A `description`
+// in the frontmatter takes precedence.
+const DESCRIPTION_LENGTH = 160
+
+const excerpt = (source) => {
+  const body = source.replace(/^---[\s\S]*?\n---/, '')
+  let text = ''
+  for (const block of body.split(/\n\s*\n/)) {
+    const plain = block
+      .replace(/!\[[^\]]*\]\([^)]*\)/g, '')
+      .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
+      .replace(/<[^>]+>/g, '')
+      .replace(/[*_`]/g, '')
+      .replace(/\s+/g, ' ')
+      .trim()
+    // Headings, quotes, tables and code fences don't read as a summary.
+    if (!plain || /^(#|>|\||```)/.test(plain)) continue
+    text = text ? `${text} ${plain}` : plain
+    if (text.length >= 80) break
+  }
+  if (text.length <= DESCRIPTION_LENGTH) return text
+  return text.slice(0, DESCRIPTION_LENGTH).replace(/\s+\S*$/, '').replace(/[.,;:\s]+$/, '') + '…'
+}
+
 const compileMarkdown = (source) => new Promise((resolve, reject) => {
   reactToHast.process(source, (err, hast) => {
     if (err) reject(err)
@@ -35,7 +60,7 @@ const compileMarkdown = (source) => new Promise((resolve, reject) => {
   })
 })
 
-const renderPost = (source, resourcePath) => {
+const renderPost = (source) => {
   return Promise.all([
     compileMarkdown(source),
   ]).then((output) => {
@@ -45,6 +70,7 @@ const renderPost = (source, resourcePath) => {
     const title = postHast.data.title.replace(/["]+/g, '');
     const draft = asBoolean(postHast.data.draft, false);
     const dateCreated = (postHast.data.created || postHast.data.date).split(' ')[0];
+    const description = postHast.data.description || excerpt(source);
     const props = Object.assign({}, postHast.data, {
       path: `pages/posts/${slug}.js`,
       permalink: `posts/${slug}`,
@@ -52,6 +78,7 @@ const renderPost = (source, resourcePath) => {
       title: title,
       tags: tags,
       draft: draft,
+      description: description,
     })
     return postTemplate(props, postHast.contents)
   })
@@ -64,6 +91,6 @@ module.exports = function(source, map) {
   this.addDependency(path.resolve('./components/md-components.js'))
   this.addDependency(path.resolve('./components/component-tree.js'))
 
-  renderPost(source, this.resourcePath)
+  renderPost(source)
     .catch(done).then(post => done(null, post))
 }

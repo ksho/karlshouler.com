@@ -1,74 +1,32 @@
 import React from 'react'
 import Link from 'next/link';
-import _ from 'underscore';
 import styled from 'styled-components';
 
 import PageContainer from 'src/components/PageContainer';
+import { getPublishedPosts, PostSummary } from 'src/posts';
+import { pageTitle } from 'src/site';
+
+const DESCRIPTION = 'Writing by Karl Shouler on startups, growing engineering teams, photography, and personal finance.';
 
 interface IOwnState {
-    posts: Post[],
+    posts: PostSummary[],
     children: React.ReactNode,
-}
-
-interface Post {
-    title: string,
-    slug: string,
-    url: string,
-    created: string,
-    tags: string[],
-    draft: boolean,
 }
 
 export default class Posts extends React.Component<IOwnState> {
 
     static async getInitialProps() {
-        // Get posts from folder
-        const posts = (ctx => {
-            const keys = ctx.keys().filter(k => k.startsWith('./'));
-            const values = keys.map(ctx);
-
-            const data = keys.map((key: string, index: number) => {
-                // Create slug from file name
-                const slug = key.replace(/^.*[\\\/]/, '').split('.').slice(0, -1).join('.');
-                const value: any = values[index];
-
-                const title = value.default().props.title;
-                const url = `/posts/${slug}/`;
-                const created = value.default().props.created;
-                const tags = value.default().props.tags;
-                const draft = value.default().props.draft;
-
-                return {
-                    title,
-                    slug,
-                    url,
-                    created,
-                    tags,
-                    draft,
-                };
-            });
-
-            return data;
-        })(require.context('./posts', true, /\.md$/));
-
         return {
-            posts,
+            posts: getPublishedPosts(),
         };
     }
 
     render() {
         const { posts } = this.props;
-        // List posts with the most recent one first.
-        const postList = _(posts).sortBy((i) => {
-            return i.created;
-        }).reverse();
-
-        // const nonPhotoPosts = _(postList).reject((i) => {
-        //     return i.tags && _(i.tags).contains('photo');
-        // });
         return (
-            <PageContainer>
-                { postList.filter(({draft}) => !draft).map(({ title, slug, url, created, tags }) =>
+            // Exported at both /posts and /postsPage; /posts is the real address.
+            <PageContainer title={pageTitle('Writing')} description={DESCRIPTION} canonicalPath='/posts'>
+                { posts.map(({ title, slug, url, created, tags }) =>
                     (
                         <div className='mb3' key={slug}>
                             <Link href={url} as={url} style={{cursor: "pointer", textDecoration: "none"}} className={`sans-serif fw4 dark-gray link hover-gold mb1`}>

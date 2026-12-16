@@ -3,6 +3,7 @@ import * as React from 'react';
 import Link from 'next/link'
 import { Content, Divider, LiNonBulleted, UlNonBulleted, StyledAnchor } from 'src/components/SharedComponents';
 import PageContainer from 'src/components/PageContainer';
+import { getPublishedPosts } from 'src/posts';
 
 interface LinkItem {
     href: string,
@@ -11,13 +12,8 @@ interface LinkItem {
     past?: boolean,
 }
 
-const WRITING_ITEMS: LinkItem[] = [
-    { href: '/posts/2020-11-02-x100v', title: 'The Fuji X100S (and V); On Upgrading High Value Objects' },
-    { href: '/posts/2019-08-10-when-is-golden-hour-updates', title: 'whenisgoldenhour; now with HTTPS and React' },
-    { href: '/posts/2019-05-31-secure-cloud-storage', title: 'Securing Personal Documents in the Cloud with Cryptomator' },
-    { href: '/posts/2017-08-06-when-is-golden-hour', title: 'Building whenisgoldenhour.com' },
-    { href: '/posts/2015-12-15-mile', title: 'M.I.L.E.' },
-];
+// How many of the latest posts the homepage lists.
+const RECENT_POST_COUNT = 5;
 
 const PROJECT_ITEMS: LinkItem[] = [
     { href: 'https://phillytransitlive.com', title: 'Philly Transit Live', description: 'Live locations of all your favorite SEPTA routes'  },
@@ -34,7 +30,19 @@ const PAST_PROJECT_ITEMS: LinkItem[] = [
     { href: 'http://monetate.com', title: 'Monetate', description: 'Acquired by Kibo Commerce'},
 ];
 
-export default class App extends React.Component {
+interface IOwnProps {
+    recentPosts: LinkItem[],
+}
+
+export const getStaticProps = async () => ({
+    props: {
+        recentPosts: getPublishedPosts()
+            .slice(0, RECENT_POST_COUNT)
+            .map(({ title, url }) => ({ title, href: url })),
+    },
+});
+
+export default class App extends React.Component<IOwnProps> {
     public renderWritingItems(items: LinkItem[]) {
         return (
             items.map((i) => {
@@ -91,16 +99,16 @@ export default class App extends React.Component {
                     </UlNonBulleted>
                 </Content>
                 <Divider>ᐧ ᐧ ᐧ</Divider>
-                {/* <Content>
-                    <div className='f4 mb2 sans-serif'>Recents</div>
+                <div className='f4 mb2 sans-serif'>Recent writing..</div>
+                <Content>
                     <UlNonBulleted>
-                        { this.renderWritingItems(WRITING_ITEMS) }
+                        { this.renderWritingItems(this.props.recentPosts) }
                     </UlNonBulleted>
                     <Link href='/posts' as='/posts' className='hover-gold link sans-serif f6 gray i no-underline pointer'>
                         <span>..the rest of them</span>
                     </Link>
                 </Content>
-                <Divider>ᐧ ᐧ ᐧ</Divider> */}
+                <Divider>ᐧ ᐧ ᐧ</Divider>
                 <Content>Find me on <StyledAnchor href='http://instagram.com/_ksho' target='_blank'>Instagram</StyledAnchor>
                     , <StyledAnchor href='http://github.com/ksho' target='_blank'>Github</StyledAnchor>
                     , and <StyledAnchor href='https://www.linkedin.com/in/karlshoulerjr/' target='_blank'>LinkedIn</StyledAnchor>.

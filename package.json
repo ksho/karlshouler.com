@@ -1,9 +1,9 @@
 {
   "scripts": {
     "dev": "next dev --webpack",
-    "build": "next build --webpack",
+    "build": "next build --webpack && node scripts/generate-sitemap.js",
     "start": "next start",
-    "export": "next build --webpack",
+    "export": "npm run build",
     "stage": "aws s3 sync out/ s3://staging.karlshouler.com --delete --acl public-read --profile default",
     "deploy": "aws s3 sync out/ s3://karlshouler.com --delete --acl public-read --profile default",
     "invalidate": "aws cloudfront create-invalidation --distribution-id E8R5YE3OU9K84 --paths '/*' --profile default",
