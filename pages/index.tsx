@@ -82,7 +82,7 @@ export default class App extends React.Component<IOwnProps> {
     render() {
         return (
             <PageContainer>
-                <Content className='f4 mb2 lh-copy'>Hello! I'm Karl- a technology leader and operator based in Philadelphia. This is where I share my thoughts on a range of topics -- mostly startups, growing engineering teams, photography, and personal finance.</Content>
+                <Content className='f4 mb2 lh-copy'>I build things. Tech, teams, businesses.. usually in venture-backed e-comm, health tech, and fintech startups. I've built through hyper-growth, 0 -{'>'} 1, acquisitions, and agents adding rocket fuel to how we operate.</Content>
                 <Divider>ᐧ ᐧ ᐧ</Divider>
                 <div className='f4 mb2 sans-serif'>Working on..</div>
                 <Content>
@@ -92,7 +92,7 @@ export default class App extends React.Component<IOwnProps> {
                     {/* <div><span>* </span><span className='f7'>past work</span></div> */}
                 </Content>
                 <Divider>ᐧ ᐧ ᐧ</Divider>
-                <div className='f4 mb2 sans-serif'>Past work..</div>
+                <div className='f4 mb2 sans-serif'>Past..</div>
                 <Content>
                     <UlNonBulleted>
                         { this.renderProjectItems(PAST_PROJECT_ITEMS) }
